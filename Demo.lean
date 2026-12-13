@@ -19,10 +19,10 @@ theorem two_plus_two : 2 + 2 = 4 := sorry
 #print axioms two_plus_two       -- [sorryAx]
 
 axiom cheat : ∀ P : Prop, P
-theorem anything (P : Prop) : P := cheat P
-#print axioms anything           -- [cheat]
+theorem absrd : 1 + 1 = 3 := cheat (1 + 1 = 3)
+#print axioms absrd           -- [cheat]
 
--- Optional: the three standard axioms
+-- The three standard axioms (I didn't add in the video)
 theorem lem (P : Prop) : P ∨ ¬ P := Classical.em P
 #print axioms lem                -- [propext, Classical.choice, Quot.sound]
 
@@ -39,7 +39,3 @@ example : ¬ FermatsLastTheorem := by
 example : ¬ FermatsLastTheorem := by
   intro h
   exact h 0 0 0 3 (by decide) (by decide)
-
--- Optional: a type is a label, not a claim
-#eval (3 : Nat) - 5              -- 0
-#eval (3 : Int) - 5              -- -2
