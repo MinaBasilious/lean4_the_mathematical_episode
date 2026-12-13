@@ -1,7 +1,7 @@
 # Lean 4 and Machine-Checked Mathematics
 
 Slides and demo code for an introduction to Lean 4 and formal verification,
-recorded for [الحلقة الرياضية](https://www.youtube.com/@fawzyhegab) in Arabic and followed by a live discussion.
+recorded for [الحلقة الرياضية](https://www.youtube.com/@fawzyhegab) in Arabic and followed by a live discussion (soon).
 
 ## What is inside
 
