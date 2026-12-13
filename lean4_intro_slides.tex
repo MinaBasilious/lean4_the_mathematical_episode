@@ -1,0 +1,303 @@
+% =====================================================================
+% Lean 4 and Machine-Checked Mathematics: recorded introduction
+% Standard Beamer look (default theme). No institutional affiliation.
+% Compile with: xelatex <file>.tex   (run twice)
+% =====================================================================
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage{amsmath, amssymb}
+\usepackage{listings}
+\usepackage{fontspec}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\lstdefinelanguage{lean4}{
+  sensitive=true,
+  keywords={theorem, def, axiom, example, by, intro, exact, sorry, decide, have, nomatch},
+  comment=[l]{--},
+  morestring=[b]"
+}
+\lstnewenvironment{leancode}[1][]{%
+  \lstset{language=lean4, basicstyle=\small\ttfamily,
+    backgroundcolor=\color{gray!12},
+    keywordstyle=\color{blue!65!black}\bfseries,
+    commentstyle=\color{green!35!black}\itshape,
+    stringstyle=\color{orange!75!black},
+    frame=single, rulecolor=\color{gray!55}, framerule=0.4pt,
+    columns=fullflexible, keepspaces=true, breaklines=false,
+    xleftmargin=1em, xrightmargin=1em, aboveskip=8pt, belowskip=8pt, #1}%
+}{}
+
+\title{Lean 4 and Machine-Checked Mathematics}
+\subtitle{An introduction}
+\author{Mina Basilious}
+\date{December 2026}
+
+\hypersetup{pdftitle={Lean 4 and Machine-Checked Mathematics},
+            pdfauthor={Mina Basilious}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+% =====================================================================
+\begin{frame}{Why this video}
+  \begin{itemize}
+    \item This autumn, two announcements made Lean 4 the story in mathematics:
+      \begin{itemize}
+        \item \textbf{September}: an AI system formalized Fermat's Last Theorem in Lean
+        \item \textbf{November}: a proof of the Riemann Hypothesis was released as Lean code and checked
+      \end{itemize}
+    \item To discuss them properly we first need three ideas: \textbf{verification},
+          \textbf{proof assistants}, and \textbf{what ``checked'' does and does not mean}
+    \item This part is the introduction. The news is for the live discussion at the end.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The plan}
+  \begin{enumerate}
+    \item What is verification?
+    \item Proof assistants, and why Lean
+    \item Live demo: Lean in the browser
+    \item What ``checked'' means
+    \item Where to start, then the live discussion
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================
+\section{What Is Verification?}
+% =====================================================================
+
+\begin{frame}{Why proofs need checkers}
+  \begin{itemize}
+    \item Peer review is trust in people: nobody re-verifies every step of a 300-page argument
+    \item \textbf{Voevodsky}, Fields Medalist, found an error in his \emph{own} published
+          work, years after it was accepted, and spent the rest of his career formalizing
+          mathematics
+    \item A \textbf{verified proof}: every step re-checked by a machine, with
+          \textbf{no trust in the author}
+  \end{itemize}
+  \begin{alertblock}{The one idea to land}
+    Verification is a mechanical check, not a promise about carefulness.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{A challenge from a Fields medallist}
+  \begin{itemize}
+    \item \textbf{December 2020}: Peter Scholze, with Dustin Clausen, had proved a theorem in
+          condensed mathematics that he thought might be his most important
+    \item The proof mixes many areas and very technical objects, which makes it hard to
+          referee in the usual way
+    \item He was not sure about one key step and wanted to be certain the argument was right
+    \item His challenge: formalize it in Lean. This became the \textbf{Liquid Tensor Experiment}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{What the Liquid Tensor Experiment showed}
+  \begin{itemize}
+    \item Led by \textbf{Johan Commelin}, with a community of Lean users; Scholze answered questions throughout
+    \item \textbf{May 2021}: the step Scholze was least sure about was verified
+    \item \textbf{July 14, 2022}: the main theorem was completely formalized
+    \item The statement is a few lines of Lean; the proof is a large project built on Mathlib
+    \item Outcome: the argument was correct, and experts also audited that the Lean statement said what the paper's theorem says
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Other machine-checked landmarks}
+  \begin{itemize}
+    \item \textbf{Four-color theorem}: fully machine-checked in Coq, 2005
+    \item \textbf{Odd-order theorem}: Coq, 2012
+    \item \textbf{Kepler conjecture}: the Flyspeck project, 2014 (HOL Light and Isabelle)
+  \end{itemize}
+  \begin{block}{An honest distinction}
+    \emph{Verified} does not mean \emph{understood}. We return to it in the discussion.
+  \end{block}
+\end{frame}
+
+% =====================================================================
+\section{Proof Assistants and Why Lean}
+% =====================================================================
+
+\begin{frame}{A proof assistant}
+  A program that:
+  \begin{enumerate}
+    \item Accepts a mathematical statement
+    \item Lets you build a proof interactively
+    \item \alert{Checks} every step
+  \end{enumerate}
+  \vspace{0.6em}
+  It does not need to find the proof for you. Systems: \textbf{Agda}, \textbf{Rocq} (formerly Coq),
+  \textbf{Isabelle}, \textbf{Lean 4}.
+\end{frame}
+
+\begin{frame}{The kernel idea}
+  \begin{center}
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, minimum height=2.2em, align=center},
+      arr/.style={-{Stealth[length=2.5mm]}, thick}
+    ]
+    \node[box] (src) {You, tactics, AI};
+    \node[box, right=2.4cm of src] (ker) {Kernel};
+    \node[box, right=2.4cm of ker] (ok) {accept / reject};
+    \draw[arr] (src) -- node[above, font=\scriptsize] {proof} (ker);
+    \draw[arr] (ker) -- (ok);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Anything can \emph{propose} a proof, including automation and AI
+    \item Only the small \textbf{kernel} \emph{decides}
+    \item You trust the kernel and a short list of axioms, not the author
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The three standard axioms}
+  \begin{itemize}
+    \item \texttt{propext}: statements that imply each other are equal
+    \item \texttt{Classical.choice}: from a nonempty type you may pick an element
+          (this gives classical logic, including excluded middle)
+    \item \texttt{Quot.sound}: related things have equal classes in a quotient
+  \end{itemize}
+  \vspace{0.6em}
+  Ordinary mathematics already assumes these. ``Only the standard axioms'' is the
+  phrase to listen for.
+\end{frame}
+
+\begin{frame}{Why Lean}
+  \begin{itemize}
+    \item One language for programming and proving, created by Leonardo de Moura
+    \item \textbf{Mathlib}: one unified, curated community library
+    \item A welcoming community, and nothing to install to start: the browser editor
+          and the Natural Number Game
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Live Demo}
+% =====================================================================
+
+\begin{frame}{Demo beats}
+  \begin{enumerate}
+    \item \textbf{Compute}: Lean as a calculator
+    \item \textbf{Prove and refuse}: a tiny proof; change one character and Lean refuses
+    \item \textbf{The axiom ledger}: \texttt{\#print axioms}; \texttt{sorry}; a declared axiom proves anything
+    \item \textbf{The Fermat trap}: a definition that compiles and is still wrong
+  \end{enumerate}
+  \vfill
+  {\small Runs in the browser at \url{live.lean-lang.org}.}
+\end{frame}
+
+\begin{frame}[fragile]{Demo cue: compute, prove, refuse}
+\begin{leancode}
+#eval 1 + 1                  -- 2
+example : 1 + 1 = 2 := rfl   -- accepted
+example : 1 + 1 = 3 := rfl   -- red error
+\end{leancode}
+  \begin{itemize}
+    \item \texttt{rfl}: true by definition, both sides compute to the same thing
+    \item The machine does not care who you are or how confident you sound
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Demo cue: the axiom ledger}
+\begin{leancode}
+theorem two_plus_two : 2 + 2 = 4 := sorry
+#print axioms two_plus_two      -- sorryAx
+
+axiom cheat : ∀ P : Prop, P
+theorem anything (P : Prop) : P := cheat P
+#print axioms anything          -- cheat
+\end{leancode}
+  \begin{itemize}
+    \item Every theorem carries a public ledger of what it rests on
+    \item A finished result is \texttt{sorry}-free and uses only the three standard axioms
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Demo cue: the Fermat trap}
+\begin{leancode}
+def FermatsLastTheorem : Prop :=
+    ∀ a b c n : Nat, n ≥ 3 → a ^ n + b ^ n ≠ c ^ n
+
+example : ¬ FermatsLastTheorem := by
+  intro h
+  have := h 0 0 0 3
+  nomatch this
+\end{leancode}
+  \begin{itemize}
+    \item It compiles: $a = b = c = 0$ is a counterexample, because \texttt{Nat} contains zero
+    \item The checker did its job perfectly. The \emph{statement} was the problem.
+  \end{itemize}
+  {\small Example from Kevin Buzzard's blog post of November 12, 2026.}
+\end{frame}
+
+% =====================================================================
+\section{What ``Checked'' Means}
+% =====================================================================
+
+\begin{frame}{Four questions about a Lean-checked result}
+  {\small K.~Buzzard, ``\ldots and the proof is checked in Lean'', November 12, 2026}
+  \begin{enumerate}
+    \item Does the Lean statement match the informal one? \hfill {\small[a reader]}
+    \item Does the code compile? \hfill {\small[a command]}
+    \item Does it prove the theorem as stated? \hfill {\small[a command]}
+    \item Does it exploit a bug in the kernel? \hfill {\small[a command]}
+  \end{enumerate}
+  \begin{block}{The takeaway}
+    Three have a command. One needs a reader.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Mathlib}
+  \begin{itemize}
+    \item About \textbf{298,000 theorems}, \textbf{143,000 definitions}, \textbf{772 contributors}
+    \item One repository, reviewed before anything enters; the Liquid Tensor Experiment
+          and the recent big formalizations all build on it
+  \end{itemize}
+  {\small Source: mathlib.org statistics page, accessed December 4, 2026.}
+\end{frame}
+
+\begin{frame}{Where to start}
+  \begin{itemize}
+    \item \textbf{Lean and the community}: \href{https://www.lean-lang.org}{\texttt{lean-lang.org}}, chat at \href{https://leanprover.zulipchat.com}{\texttt{leanprover.zulipchat.com}}
+    \item \textbf{Browser Lean (the demo runs here)}: \href{https://live.lean-lang.org}{\texttt{live.lean-lang.org}}
+    \item \textbf{Learn proofs from zero}: the Natural Number Game, \href{https://adam.math.hhu.de}{\texttt{adam.math.hhu.de}}
+    \item \textbf{Free books}: \emph{The Mechanics of Proof}; \emph{Theorem Proving in Lean 4}; \emph{Mathematics in Lean}
+    \item \textbf{The Liquid Tensor Experiment}: \href{https://leanprover-community.github.io/blog/posts/lte-final}{\texttt{leanprover-community.github.io/blog/posts/lte-final}}
+    \item \textbf{Talk notes}:
+    \href{https://github.com/MinaBasilious/leaning_again_into_lean_talk}{\texttt{github.com/MinaBasilious/leaning\_again\_into\_lean\_talk}}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Live discussion}
+  Topics we can take, in any order:
+  \begin{itemize}
+    \item Fermat's Last Theorem formalized in 11 days: what was done, and what was not
+    \item The Riemann Hypothesis proof in Lean: what has been checked, what is not understood
+    \item Who checks the checker: the Collatz bug and independent kernels
+    \item Why kernels are hard to write, and whether proofs translate between systems
+    \item AI and mathematics, and advice for students
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+  \begin{center}
+    {\Huge\structure Thanks. Now the live discussion.}\\[1.2em]
+    {\large Questions in the chat.}\\[2em]
+    {\large Mina Basilious}\\[0.6em]
+    Website: \href{https://minabasilious.github.io}{\texttt{minabasilious.github.io}}\\[0.3em]
+    Email: \href{mailto:basiliousmina2@gmail.com}{\texttt{basiliousmina2@gmail.com}}
+  \end{center}
+\end{frame}
+
+\end{document}
